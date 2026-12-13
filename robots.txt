@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://spectrumdaily.github.io/sitemap.xml
