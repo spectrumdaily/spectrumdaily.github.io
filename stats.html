@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Spectrum Stats</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Work+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111;--paper:#fff;--cream:#fff7d1;--sun:#ffd23f;--hot:#ff5a8a;--mint:#3ddc84;--blue:#4cc9f0;--mute:#4a4a4a}
+*{box-sizing:border-box}
+body{margin:0;background:#8fd3ff radial-gradient(rgba(17,17,17,.13) 1.5px,transparent 1.6px) 0 0/22px 22px;color:var(--ink);font:500 16px/1.5 "Work Sans",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 60px}
+h1,h2,.big{font-family:"Bowlby One",system-ui;font-weight:400}
+h1{margin:0 0 4px;font-size:clamp(32px,7vw,46px);color:#fff;text-shadow:3px 3px 0 var(--ink),-1.5px -1.5px 0 var(--ink),1.5px -1.5px 0 var(--ink),-1.5px 1.5px 0 var(--ink)}
+.sub{margin:0 0 18px;font-weight:700}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);padding:18px;margin:0 0 20px}
+h2{margin:0 0 4px;font-size:20px}
+.note{margin:0 0 14px;color:var(--mute);font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 20px}
+.kpi{background:var(--paper);border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:12px 14px}
+.kpi .big{display:block;font-size:34px;line-height:1.1}
+.kpi span{font-weight:800;font-size:13px;color:var(--mute)}
+.kpi:nth-child(1){background:var(--sun)}.kpi:nth-child(2){background:#ffd0de}
+.bars{display:flex;align-items:flex-end;gap:8px;height:220px;padding:22px 2px 0;border-bottom:3px solid var(--ink);overflow-x:auto}
+.bar{flex:1 0 46px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bar i{display:block;width:100%;border:3px solid var(--ink);border-bottom:0;border-radius:10px 10px 0 0;background:var(--hot);min-height:4px}
+.bar b{font-size:14px;margin-bottom:2px}
+.lbls{display:flex;gap:8px;padding:6px 2px 0;overflow-x:auto}
+.lbls span{flex:1 0 46px;text-align:center;font-size:12px;font-weight:700;color:var(--mute)}
+.hours .bar{flex:1 0 22px}.hours .bar i{background:var(--blue)}.hours+.lbls span{flex:1 0 22px;font-size:10px}
+.hours .bar b{font-size:11px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-bottom:2px solid #eee;text-align:left}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+td.n{font-weight:800}
+.funnel{display:flex;gap:3px;align-items:flex-end;height:28px}
+.funnel i{width:10px;background:var(--mint);border:2px solid var(--ink);border-radius:3px 3px 0 0}
+.btn{min-height:48px;padding:0 20px;border:3px solid var(--ink);border-radius:14px;background:var(--sun);font:800 16px "Work Sans",system-ui;box-shadow:4px 4px 0 var(--ink);cursor:pointer}
+.ideas{list-style:none;margin:12px 0 0;padding:0}
+.ideas li{padding:10px 12px;border:2px solid var(--ink);border-radius:12px;margin:0 0 8px;background:var(--cream)}
+.ideas small{display:block;color:var(--mute);font-size:12px}
+.err{color:#b00020;font-weight:700}
+a{color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+<h1>Spectrum Stats</h1>
+<p class="sub">Live numbers from the game. Updated <span id="upd">…</span> · <a href="#" id="reload">Refresh</a> · <a href="./">Play</a></p>
+
+<div class="kpis">
+  <div class="kpi"><b class="big" id="kToday">–</b><span>players today</span></div>
+  <div class="kpi"><b class="big" id="kTotal">–</b><span>total plays (all days)</span></div>
+  <div class="kpi"><b class="big" id="kBest">–</b><span id="kBestL">best day</span></div>
+  <div class="kpi"><b class="big" id="kAvg">–</b><span>average per day</span></div>
+</div>
+
+<section class="card">
+  <h2>Players per day</h2>
+  <p class="note">People who finished all 7 rounds. One person playing on 3 days counts 3 times.</p>
+  <div class="bars" id="days"></div><div class="lbls" id="daysL"></div>
+</section>
+
+<section class="card">
+  <h2>When people play</h2>
+  <p class="note">Hour each player finished, in their own local time. Tracking started the night of Dec 14, so earlier days aren't included.</p>
+  <div class="bars hours" id="hours"></div><div class="lbls" id="hoursL"></div>
+  <p class="note" id="hoursN" style="margin-top:10px"></p>
+</section>
+
+<section class="card">
+  <h2>Day by day</h2>
+  <p class="note">Started = answered round 1. Finished = answered round 7. The little bars show how many answered each round.</p>
+  <table><thead><tr><th>Day</th><th>Started</th><th>Finished</th><th>Rounds 1–7</th></tr></thead><tbody id="tbl"></tbody></table>
+</section>
+
+<section class="card">
+  <h2>Topic ideas from players</h2>
+  <p class="note">Only you can see these. Sign in with your personal Google account (rileyclaytonross@gmail.com).</p>
+  <button class="btn" id="signin">Sign in to see ideas</button>
+  <p id="ideasMsg" class="note" style="margin-top:10px"></p>
+  <ul class="ideas" id="ideas"></ul>
+</section>
+</main>
+
+<script type="module">
+const firebaseConfig = {
+  apiKey: "AIzaSyAGvlI4L_r1pIJ2Xn-1aFl_fdWdVJzKJUI",
+  authDomain: "spectrum-3f62a.firebaseapp.com",
+  projectId: "spectrum-3f62a",
+  storageBucket: "spectrum-3f62a.firebasestorage.app",
+  messagingSenderId: "40724884068",
+  appId: "1:40724884068:web:f9c67daabacbfeb391cd71"
+};
+const SDK = "https://www.gstatic.com/firebasejs/13.4.0/";
+const BASE = "https://firestore.googleapis.com/v1/projects/spectrum-3f62a/databases/(default)/documents/";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const num = v => v == null ? 0 : +(v.integerValue ?? v.doubleValue ?? 0);
+const keyOf = d => "d" + d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+const dateOfKey = k => new Date(+k.slice(1, 5), +k.slice(5, 7) - 1, +k.slice(7, 9));
+const fmt = k => dateOfKey(k).toLocaleDateString(undefined, {weekday: "short", month: "short", day: "numeric"});
+const real = k => /^d\d{8}$/.test(k) && +k.slice(1, 5) < 2090;
+
+async function list(path) {
+  let out = [], tok = "";
+  for (let i = 0; i < 20; i++) {
+    const r = await fetch(BASE + path + "?pageSize=300" + (tok ? "&pageToken=" + encodeURIComponent(tok) : ""));
+    if (!r.ok) throw new Error(path + " " + r.status);
+    const j = await r.json(); out = out.concat(j.documents || []); tok = j.nextPageToken; if (!tok) break;
+  }
+  return out;
+}
+function barChart(el, lblEl, items, fmtLbl) {
+  const mx = Math.max(1, ...items.map(x => x.v));
+  el.innerHTML = items.map(x => `<div class="bar" title="${esc(x.t || "")}"><b>${x.v || ""}</b><i style="height:${x.v ? Math.max(3, x.v / mx * 100) : 0}%"></i></div>`).join("");
+  lblEl.innerHTML = items.map(x => `<span>${esc(fmtLbl(x))}</span>`).join("");
+}
+async function load() {
+  $("upd").textContent = "loading…";
+  try {
+    const days = (await list("days")).map(d => ({k: d.name.split("/").pop(), n: num(d.fields?.n)})).filter(d => real(d.k)).sort((a, b) => a.k < b.k ? -1 : 1);
+    const today = keyOf(new Date()), td = days.find(d => d.k === today);
+    const total = days.reduce((a, d) => a + d.n, 0), best = days.reduce((a, d) => d.n > (a?.n ?? -1) ? d : a, null);
+    $("kToday").textContent = td ? td.n : 0; $("kTotal").textContent = total;
+    $("kBest").textContent = best ? best.n : 0; $("kBestL").textContent = best ? "best day (" + fmt(best.k) + ")" : "best day";
+    $("kAvg").textContent = days.length ? (total / days.length).toFixed(1) : 0;
+    barChart($("days"), $("daysL"), days.map(d => ({v: d.n, t: fmt(d.k)})), x => x.t.replace(/^\w+, /, ""));
+    // hours
+    const times = (await list("times").catch(() => [])).filter(d => real(d.name.split("/").pop()));
+    const hrs = Array(24).fill(0); let tn = 0;
+    for (const d of times) { const h = d.fields?.h?.mapValue?.fields || {}; for (const k in h) { hrs[+k] += num(h[k]); tn += num(h[k]); } }
+    barChart($("hours"), $("hoursL"), hrs.map((v, i) => ({v, i})), x => x.i % 3 ? "" : (x.i % 12 || 12) + (x.i < 12 ? "a" : "p"));
+    $("hoursN").textContent = tn ? `${tn} finished game${tn > 1 ? "s" : ""} tracked so far.` : "No times yet. They'll show up as people finish today's game.";
+    // day table with round funnel
+    const rows = [];
+    for (const d of days.slice().reverse()) {
+      const rs = await list("days/" + d.k + "/rounds").catch(() => []);
+      const rn = Array(7).fill(0); for (const r of rs) rn[+r.name.split("/").pop()] = num(r.fields?.n);
+      const mx = Math.max(1, ...rn);
+      rows.push(`<tr><td>${esc(fmt(d.k))}</td><td class="n">${rn[0]}</td><td class="n">${d.n}</td><td><div class="funnel">${rn.map((v, i) => `<i title="Round ${i + 1}: ${v}" style="height:${Math.max(2, v / mx * 26)}px"></i>`).join("")}</div></td></tr>`);
+    }
+    $("tbl").innerHTML = rows.join("");
+    $("upd").textContent = new Date().toLocaleTimeString([], {hour: "numeric", minute: "2-digit"});
+  } catch (e) { console.error(e); $("upd").innerHTML = `<span class="err">couldn't load (${esc(e.message)})</span>`; }
+}
+$("reload").onclick = e => { e.preventDefault(); load(); };
+load();
+
+// ---- ideas (owner only) ----
+let fb = null;
+async function initFB() {
+  if (fb) return fb;
+  const [a, au, f] = await Promise.all([import(SDK + "firebase-app.js"), import(SDK + "firebase-auth.js"), import(SDK + "firebase-firestore.js")]);
+  const app = a.initializeApp(firebaseConfig, "stats"), auth = au.getAuth(app);
+  fb = {au, f, auth, db: f.getFirestore(app)};
+  return fb;
+}
+async function showIdeas() {
+  const {f, db} = fb;
+  try {
+    const snap = await f.getDocs(f.query(f.collection(db, "suggestions"), f.orderBy("t", "desc"), f.limit(300)));
+    const items = snap.docs.map(d => d.data());
+    $("ideasMsg").textContent = items.length ? `${items.length} idea${items.length > 1 ? "s" : ""}, newest first.` : "No ideas yet. They'll show up here as players send them.";
+    $("ideas").innerHTML = items.map(x => `<li>${esc(x.text)}<small>${x.t ? esc(x.t.toDate().toLocaleString([], {month: "short", day: "numeric", hour: "numeric", minute: "2-digit"})) : ""}</small></li>`).join("");
+    $("signin").textContent = "Refresh ideas";
+  } catch (e) {
+    $("ideasMsg").innerHTML = e.code === "permission-denied" ? `<span class="err">This account can't see ideas. Sign in with rileyclaytonross@gmail.com.</span>` : `<span class="err">Couldn't load ideas (${esc(e.message)})</span>`;
+  }
+}
+$("signin").onclick = async () => {
+  try {
+    const {au, auth} = await initFB();
+    if (!auth.currentUser || auth.currentUser.isAnonymous) {
+      const p = new au.GoogleAuthProvider(); p.setCustomParameters({login_hint: "rileyclaytonross@gmail.com"});
+      await au.signInWithPopup(auth, p);
+    }
+    await showIdeas();
+  } catch (e) { $("ideasMsg").innerHTML = `<span class="err">Sign-in didn't work (${esc(e.code || e.message)}).</span>`; }
+};
+initFB().then(({au, auth}) => au.onAuthStateChanged(auth, u => { if (u && !u.isAnonymous) showIdeas(); })).catch(() => {});
+</script>
+</body>
+</html>
